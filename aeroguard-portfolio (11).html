@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AeroGuard Watch — Wearable Asthma Early-Warning System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #080c14;
+    --bg2: #0d1220;
+    --bg3: #111827;
+    --blue: #3b82f6;
+    --blue-glow: rgba(59,130,246,0.35);
+    --blue-dim: rgba(59,130,246,0.12);
+    --green: #22c55e;
+    --green-glow: rgba(34,197,94,0.3);
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --text: #f0f4ff;
+    --muted: #8892a4;
+    --border: rgba(255,255,255,0.07);
+    --glass: rgba(255,255,255,0.04);
+    --glass2: rgba(59,130,246,0.06);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'DM Sans',sans-serif;
+    font-size:16px;
+    line-height:1.7;
+    overflow-x:hidden;
+  }
+
+  /* ── NAV ── */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:1rem 3rem;
+    background:rgba(8,12,20,0.85);
+    backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--border);
+  }
+  .logo{
+    display:flex;align-items:center;gap:10px;
+    font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;letter-spacing:0.02em;
+  }
+  .logo-icon{
+    width:32px;height:32px;border-radius:8px;
+    background:linear-gradient(135deg,#1d4ed8,#3b82f6);
+    display:flex;align-items:center;justify-content:center;
+    font-size:16px;box-shadow:0 0 12px var(--blue-glow);
+  }
+  .nav-links{display:flex;gap:2rem;list-style:none;}
+  .nav-links a{
+    color:var(--muted);text-decoration:none;font-size:0.85rem;
+    letter-spacing:0.04em;transition:color 0.2s;
+  }
+  .nav-links a:hover{color:var(--text);}
+
+  /* ── SECTIONS ── */
+  section{padding:6rem 0;}
+  .container{max-width:1100px;margin:0 auto;padding:0 2rem;}
+  .section-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.72rem;letter-spacing:0.18em;color:var(--blue);
+    text-transform:uppercase;margin-bottom:0.75rem;
+  }
+  h1,h2,h3{font-family:'Syne',sans-serif;}
+  h2{font-size:clamp(2rem,4vw,3rem);font-weight:700;line-height:1.15;margin-bottom:1rem;}
+  h3{font-size:1.3rem;font-weight:600;margin-bottom:0.5rem;}
+
+  .divider{
+    height:1px;background:linear-gradient(90deg,transparent,var(--blue),transparent);
+    margin:0 auto;max-width:600px;opacity:0.4;
+  }
+
+  /* ── HERO ── */
+  #hero{
+    min-height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    text-align:center;
+    position:relative;overflow:hidden;
+    padding-top:5rem;
+  }
+  .hero-grid{
+    position:absolute;inset:0;
+    background-image:
+      linear-gradient(var(--border) 1px,transparent 1px),
+      linear-gradient(90deg,var(--border) 1px,transparent 1px);
+    background-size:60px 60px;
+    mask-image:radial-gradient(ellipse 80% 60% at 50% 50%,black 0%,transparent 100%);
+  }
+  .hero-glow{
+    position:absolute;
+    width:600px;height:600px;
+    background:radial-gradient(circle,rgba(59,130,246,0.12) 0%,transparent 70%);
+    top:50%;left:50%;transform:translate(-50%,-50%);
+    pointer-events:none;
+  }
+  .hero-content{position:relative;z-index:1;}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--blue-dim);border:1px solid rgba(59,130,246,0.3);
+    border-radius:100px;padding:6px 18px;
+    font-size:0.78rem;font-family:'JetBrains Mono',monospace;
+    letter-spacing:0.08em;color:var(--blue);margin-bottom:2rem;
+  }
+  .badge-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(1.4);}}
+
+  .hero-title{
+    font-size:clamp(3rem,8vw,6rem);font-weight:800;
+    line-height:1;letter-spacing:-0.02em;
+    background:linear-gradient(135deg,#fff 40%,#93c5fd 100%);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    background-clip:text;
+    margin-bottom:0.5rem;
+  }
+  .hero-sub{
+    font-size:clamp(1rem,2.5vw,1.4rem);
+    color:var(--muted);font-weight:300;margin-bottom:1rem;
+  }
+  .hero-tagline{
+    font-family:'Syne',sans-serif;
+    font-size:clamp(1.1rem,2vw,1.6rem);
+    color:var(--blue);font-weight:600;margin-bottom:3rem;
+  }
+
+  /* Watch mockup */
+  .watch-wrap{
+    margin:3rem auto;width:180px;
+    animation:float 4s ease-in-out infinite;
+  }
+  @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+  .watch-body{
+    width:160px;height:190px;margin:0 auto;
+    background:linear-gradient(160deg,#1e2a3a,#0d1220);
+    border-radius:36px;border:2px solid rgba(59,130,246,0.4);
+    box-shadow:0 0 40px rgba(59,130,246,0.2),0 0 80px rgba(59,130,246,0.08);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:10px;position:relative;overflow:hidden;
+  }
+  .watch-strap-t,.watch-strap-b{
+    width:90px;height:28px;background:linear-gradient(180deg,#1a2332,#141e2e);
+    margin:0 auto;border-radius:6px;
+  }
+  .watch-screen{
+    width:120px;height:120px;border-radius:24px;
+    background:#060a12;border:1px solid rgba(255,255,255,0.1);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  }
+  .watch-status{font-family:'JetBrains Mono',monospace;font-size:0.75rem;letter-spacing:0.1em;}
+  .watch-risk-label{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;}
+  .watch-time{font-size:0.65rem;color:var(--muted);}
+
+  .cta-row{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;}
+  .btn-primary{
+    padding:14px 32px;border-radius:12px;
+    background:var(--blue);color:#fff;
+    border:none;font-family:'Syne',sans-serif;font-weight:600;
+    font-size:0.95rem;cursor:pointer;
+    box-shadow:0 0 20px var(--blue-glow);
+    transition:transform 0.2s,box-shadow 0.2s;text-decoration:none;display:inline-block;
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 30px var(--blue-glow);}
+  .btn-outline{
+    padding:14px 32px;border-radius:12px;
+    background:transparent;color:var(--text);
+    border:1px solid var(--border);font-family:'Syne',sans-serif;font-weight:500;
+    font-size:0.95rem;cursor:pointer;transition:border-color 0.2s,background 0.2s;
+    text-decoration:none;display:inline-block;
+  }
+  .btn-outline:hover{border-color:rgba(255,255,255,0.25);background:var(--glass);}
+
+  /* ── GLASS CARD ── */
+  .glass-card{
+    background:var(--glass);
+    border:1px solid var(--border);
+    border-radius:20px;padding:2rem;
+    backdrop-filter:blur(10px);
+  }
+  .glass-card.blue-glow{
+    border-color:rgba(59,130,246,0.2);
+    box-shadow:0 0 30px rgba(59,130,246,0.06);
+  }
+
+  /* ── STAT CARDS ── */
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.25rem;margin:2.5rem 0;}
+  .stat-card{
+    background:var(--glass2);
+    border:1px solid rgba(59,130,246,0.15);
+    border-radius:16px;padding:1.75rem 1.5rem;text-align:center;
+  }
+  .stat-num{
+    font-family:'Syne',sans-serif;font-size:2.5rem;font-weight:800;
+    background:linear-gradient(135deg,var(--blue),var(--green));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  }
+  .stat-label{color:var(--muted);font-size:0.85rem;margin-top:4px;}
+
+  /* ── QUOTE ── */
+  .expert-quote{
+    border-left:3px solid var(--blue);
+    padding:1.5rem 2rem;
+    background:var(--glass2);border-radius:0 16px 16px 0;
+    margin:2rem 0;font-style:italic;
+    font-size:1.1rem;line-height:1.8;
+    position:relative;
+  }
+  .expert-name{font-style:normal;font-size:0.85rem;color:var(--muted);margin-top:1rem;}
+
+  /* ── CHARTS ── */
+  .chart-wrap{background:var(--glass);border:1px solid var(--border);border-radius:16px;padding:1.5rem;margin:1.5rem 0;}
+  .bar-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+  .bar-label{width:140px;font-size:0.82rem;color:var(--muted);flex-shrink:0;}
+  .bar-track{flex:1;height:10px;background:rgba(255,255,255,0.05);border-radius:10px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:10px;transition:width 1s ease;}
+  .bar-val{font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:var(--blue);width:36px;text-align:right;}
+
+  /* Pie chart SVG */
+  .pie-wrap{display:flex;align-items:center;gap:2rem;flex-wrap:wrap;}
+  .pie-legend{display:flex;flex-direction:column;gap:8px;}
+  .leg-item{display:flex;align-items:center;gap:8px;font-size:0.83rem;}
+  .leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+
+  /* ── CARDS GRID ── */
+  .cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.25rem;margin-top:2rem;}
+  .feature-card{
+    background:var(--glass);border:1px solid var(--border);
+    border-radius:16px;padding:1.75rem;
+    transition:border-color 0.2s,transform 0.2s;
+  }
+  .feature-card:hover{border-color:rgba(59,130,246,0.3);transform:translateY(-3px);}
+  .card-icon{font-size:2rem;margin-bottom:1rem;}
+  .card-tag{
+    display:inline-block;font-size:0.7rem;
+    font-family:'JetBrains Mono',monospace;letter-spacing:0.1em;
+    padding:3px 10px;border-radius:6px;margin-bottom:0.5rem;
+  }
+  .tag-blue{background:var(--blue-dim);color:var(--blue);}
+  .tag-green{background:rgba(34,197,94,0.1);color:var(--green);}
+  .tag-red{background:rgba(239,68,68,0.1);color:var(--red);}
+  .tag-amber{background:rgba(245,158,11,0.1);color:var(--amber);}
+
+  /* ── TIMELINE (Day in Life) ── */
+  .timeline{margin:2rem 0;}
+  .tl-item{display:flex;gap:1.5rem;padding-bottom:1.5rem;position:relative;}
+  .tl-item::before{
+    content:'';position:absolute;left:22px;top:44px;bottom:0;
+    width:1px;background:var(--border);
+  }
+  .tl-item:last-child::before{display:none;}
+  .tl-icon{
+    width:44px;height:44px;border-radius:12px;
+    background:var(--glass2);border:1px solid rgba(59,130,246,0.2);
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.2rem;flex-shrink:0;
+  }
+  .tl-content h4{font-family:'Syne',sans-serif;font-size:1rem;font-weight:600;margin-bottom:4px;}
+  .tl-content p{font-size:0.85rem;color:var(--muted);}
+
+  /* ── DESIGN GOALS ── */
+  .goals-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-top:2rem;}
+  .goal-item{
+    border:1px solid var(--border);border-radius:14px;padding:1.5rem;
+    position:relative;overflow:hidden;
+  }
+  .goal-item::after{
+    content:'';position:absolute;top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,var(--blue),var(--green));
+  }
+
+  /* ── DECISION MATRIX ── */
+  .matrix-table{width:100%;border-collapse:collapse;margin-top:1.5rem;font-size:0.87rem;}
+  .matrix-table th{
+    background:var(--glass2);color:var(--blue);
+    font-family:'JetBrains Mono',monospace;font-size:0.75rem;
+    letter-spacing:0.08em;padding:12px 16px;text-align:left;
+    border-bottom:1px solid var(--border);
+  }
+  .matrix-table td{
+    padding:11px 16px;border-bottom:1px solid var(--border);
+    color:var(--muted);
+  }
+  .matrix-table tr.winner td{color:var(--text);}
+  .matrix-table tr.winner{background:rgba(59,130,246,0.05);}
+  .score-cell{font-family:'JetBrains Mono',monospace;color:var(--green);}
+
+  /* ── BLOCK DIAGRAM ── */
+  .block-diagram{
+    display:flex;align-items:center;justify-content:center;
+    flex-wrap:wrap;gap:0;margin:2rem 0;
+  }
+  .block{
+    background:var(--glass2);border:1px solid rgba(59,130,246,0.25);
+    border-radius:12px;padding:1rem 1.2rem;text-align:center;
+    min-width:110px;
+  }
+  .block-title{font-family:'Syne',sans-serif;font-size:0.82rem;font-weight:600;color:var(--blue);}
+  .block-sub{font-size:0.72rem;color:var(--muted);margin-top:4px;}
+  .arrow{font-size:1.5rem;color:var(--blue);padding:0 8px;opacity:0.6;}
+
+  /* ── BOM TABLE ── */
+  .bom-table{width:100%;border-collapse:collapse;font-size:0.87rem;margin-top:1rem;}
+  .bom-table th{background:var(--glass);color:var(--muted);font-weight:500;padding:10px 16px;text-align:left;border-bottom:1px solid var(--border);}
+  .bom-table td{padding:10px 16px;border-bottom:1px solid var(--border);}
+  .bom-table tr:last-child td{border:none;font-weight:600;color:var(--text);}
+  .price{font-family:'JetBrains Mono',monospace;color:var(--green);}
+
+  /* ── CODE BLOCK ── */
+  .code-block{
+    background:#060a12;border:1px solid rgba(59,130,246,0.2);
+    border-radius:14px;padding:1.5rem;
+    font-family:'JetBrains Mono',monospace;
+    font-size:0.82rem;line-height:1.9;
+    overflow-x:auto;
+  }
+  .code-block .kw{color:#60a5fa;}
+  .code-block .fn{color:#34d399;}
+  .code-block .cm{color:#475569;}
+  .code-block .st{color:#fbbf24;}
+  .code-block .num{color:#f87171;}
+
+  /* ── GAUGE ── */
+  .gauge-wrap{text-align:center;padding:2rem;}
+
+  /* ── RISK BARS ── */
+  .risk-row{display:flex;align-items:center;gap:1rem;margin-bottom:14px;}
+  .risk-label-wrap{width:150px;flex-shrink:0;}
+  .risk-name{font-size:0.9rem;font-weight:500;}
+  .risk-env{font-size:0.75rem;color:var(--muted);}
+  .risk-bar-track{flex:1;height:14px;background:rgba(255,255,255,0.05);border-radius:10px;overflow:hidden;}
+  .risk-bar-fill{height:100%;border-radius:10px;}
+  .risk-val{font-family:'JetBrains Mono',monospace;font-size:0.8rem;width:45px;text-align:right;}
+
+  /* ── FEEDBACK CARDS ── */
+  .feedback-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-top:1.5rem;}
+  .fb-card{
+    background:var(--glass);border:1px solid var(--border);
+    border-radius:14px;padding:1.25rem;font-size:0.875rem;
+  }
+  .fb-name{font-weight:600;color:var(--blue);margin-bottom:0.5rem;font-size:0.82rem;font-family:'JetBrains Mono',monospace;}
+  .stars{color:var(--amber);font-size:0.85rem;margin-bottom:6px;}
+
+  /* ── FUTURE GRID ── */
+  .future-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-top:2rem;}
+  .future-card{
+    background:var(--glass);border:1px solid var(--border);
+    border-radius:16px;padding:1.5rem;
+    text-align:center;transition:all 0.3s;
+  }
+  .future-card:hover{
+    border-color:rgba(59,130,246,0.4);
+    box-shadow:0 0 24px rgba(59,130,246,0.12);
+    transform:translateY(-4px);
+  }
+  .future-icon{font-size:2.2rem;margin-bottom:0.75rem;}
+  .future-title{font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:0.25rem;}
+  .future-desc{font-size:0.8rem;color:var(--muted);}
+
+  /* ── TEAM ── */
+  .team-card{
+    background:var(--glass);border:1px solid var(--border);
+    border-radius:20px;padding:2rem;
+    display:flex;gap:1.5rem;align-items:flex-start;flex-wrap:wrap;
+  }
+  .avatar{
+    width:72px;height:72px;border-radius:50%;
+    background:linear-gradient(135deg,#1d4ed8,#3b82f6);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Syne',sans-serif;font-weight:700;font-size:1.5rem;
+    box-shadow:0 0 20px var(--blue-glow);flex-shrink:0;
+  }
+
+  /* ── FOOTER ── */
+  footer{
+    border-top:1px solid var(--border);
+    padding:3rem 2rem;text-align:center;
+    color:var(--muted);font-size:0.85rem;
+  }
+  footer .footer-logo{
+    font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;
+    color:var(--text);margin-bottom:1rem;
+  }
+
+  /* ── SECTION BG ALTERNATES ── */
+  .bg-alt{background:var(--bg2);}
+
+  /* ── ANIMATIONS ── */
+  .fade-in{opacity:0;transform:translateY(24px);transition:opacity 0.7s ease,transform 0.7s ease;}
+  .fade-in.visible{opacity:1;transform:translateY(0);}
+
+  /* ── VIDEO PLACEHOLDER ── */
+  .video-placeholder{
+    width:100%;aspect-ratio:16/9;
+    background:linear-gradient(135deg,#0d1220,#1e2a3a);
+    border:1px solid rgba(59,130,246,0.2);
+    border-radius:16px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;
+  }
+  .play-btn{
+    width:64px;height:64px;border-radius:50%;
+    background:var(--blue);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 24px var(--blue-glow);
+    font-size:1.5rem;cursor:pointer;
+  }
+
+  /* ── PERSONA ── */
+  .persona{
+    display:flex;gap:2rem;flex-wrap:wrap;align-items:flex-start;
+    background:var(--glass2);border:1px solid rgba(59,130,246,0.15);
+    border-radius:20px;padding:2rem;margin-top:1.5rem;
+  }
+  .persona-avatar{
+    width:80px;height:80px;border-radius:50%;
+    background:linear-gradient(135deg,#1d4ed8,#7c3aed);
+    display:flex;align-items:center;justify-content:center;
+    font-size:2rem;flex-shrink:0;
+  }
+  .persona-details{flex:1;min-width:200px;}
+  .persona-tag{
+    display:inline-block;font-size:0.72rem;padding:3px 10px;border-radius:6px;
+    background:var(--blue-dim);color:var(--blue);
+    font-family:'JetBrains Mono',monospace;letter-spacing:0.08em;margin-bottom:8px;
+  }
+  .persona-list{list-style:none;margin-top:8px;}
+  .persona-list li{font-size:0.85rem;color:var(--muted);padding:3px 0;}
+  .persona-list li::before{content:"→ ";color:var(--blue);}
+
+  /* responsive */
+  @media(max-width:700px){
+    nav{padding:1rem 1.5rem;}
+    .nav-links{display:none;}
+    h2{font-size:1.8rem;}
+    .block-diagram{flex-direction:column;}
+    .arrow{transform:rotate(90deg);}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">
+    <div class="logo-icon">🫁</div>
+    AeroGuard
+  </div>
+  <ul class="nav-links">
+    <li><a href="#abstract">Abstract</a></li>
+    <li><a href="#research">Research</a></li>
+    <li><a href="#empathize">Empathize</a></li>
+    <li><a href="#define">Define</a></li>
+    <li><a href="#ideate">Ideate</a></li>
+    <li><a href="#engineering">Engineering</a></li>
+    <li><a href="#testing">Testing</a></li>
+    <li><a href="#competition">Competition</a></li>
+    <li><a href="#team">Team</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content container">
+    <h1 class="hero-title">AeroGuard Watch</h1>
+    <p class="hero-sub">A Wearable Asthma Early-Warning System</p>
+    <p class="hero-tagline">Detect Risk Before You Feel It.</p>
+
+    <!-- Animated Watch -->
+    <div class="watch-wrap">
+      <div class="watch-strap-t"></div>
+      <div class="watch-body">
+        <div class="watch-screen" id="watchScreen">
+          <div class="watch-time">09:42 AM</div>
+          <div class="watch-risk-label" id="watchRisk" style="color:#22c55e;">SAFE</div>
+          <div class="watch-status" id="watchStatus" style="color:#22c55e;">🟢 AIR OK</div>
+          <div style="font-size:0.65rem;color:#475569;font-family:'JetBrains Mono',monospace;">AQI 12</div>
+        </div>
+      </div>
+      <div class="watch-strap-b"></div>
+    </div>
+
+    <div class="cta-row">
+      <a href="#research" class="btn-primary">View Research</a>
+      <a href="#engineering" class="btn-outline">See Prototype</a>
+    </div>
+  </div>
+</section>
+
+<!-- 3D MODEL SHOWCASE -->
+<section style="padding:5rem 0;background:var(--bg);">
+  <div class="container fade-in" style="text-align:center;">
+    <div class="section-label" style="text-align:center;">CAD MODEL</div>
+    <h2 style="margin-bottom:0.5rem;">Prototype Design</h2>
+    <p style="color:var(--muted);margin-bottom:2.5rem;max-width:520px;margin-left:auto;margin-right:auto;">Our 3D-modeled enclosure — designed in CAD to house all components in a compact, wrist-worn form factor with integrated display window.</p>
+    <div style="position:relative;max-width:580px;margin:0 auto;border-radius:24px;overflow:hidden;border:1px solid rgba(59,130,246,0.25);box-shadow:0 0 60px rgba(59,130,246,0.12),0 0 120px rgba(59,130,246,0.05);">
+      <img src="data:image/png;base64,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" alt="AeroGuard Watch 3D CAD Model" style="width:100%;display:block;border-radius:24px;" />
+      <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,rgba(8,12,20,0.92) 0%,transparent 100%);padding:2rem 1.5rem 1.5rem;text-align:left;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--blue);letter-spacing:0.12em;margin-bottom:4px;">3D CAD — TINKERCAD</div>
+        <div style="font-family:'Syne',sans-serif;font-weight:600;font-size:1rem;">AeroGuard Watch Enclosure v1.0</div>
+        <div style="font-size:0.82rem;color:var(--muted);">Black PLA casing · OLED window · Integrated wristband · Vent channels</div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:center;gap:2rem;margin-top:1.75rem;flex-wrap:wrap;">
+      <div style="text-align:center;"><div style="font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;color:var(--blue);">40×35mm</div><div style="font-size:0.78rem;color:var(--muted);">Case footprint</div></div>
+      <div style="width:1px;background:var(--border);"></div>
+      <div style="text-align:center;"><div style="font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;color:var(--green);">PLA</div><div style="font-size:0.78rem;color:var(--muted);">Print material</div></div>
+      <div style="width:1px;background:var(--border);"></div>
+      <div style="text-align:center;"><div style="font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;color:var(--amber);">v1.0</div><div style="font-size:0.78rem;color:var(--muted);">Design iteration</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ABSTRACT -->
+<section id="abstract" class="bg-alt">
+  <div class="container fade-in">
+    <div class="section-label">00 — Abstract</div>
+    <h2>Project Overview</h2>
+    <div class="glass-card blue-glow" style="max-width:800px;">
+      <p style="font-size:1.05rem;line-height:1.9;color:#cbd5e1;">
+        Asthma is one of the world's most prevalent chronic conditions, affecting over <strong style="color:var(--text);">262 million people globally</strong> and accounting for approximately 455,000 deaths annually according to the WHO. For school-age students, asthma poses a significant daily challenge — unpredictable attacks disrupt learning, cause absenteeism, and in severe cases, become life-threatening.
+      </p>
+      <br/>
+      <p style="font-size:1.05rem;line-height:1.9;color:#cbd5e1;">
+        A primary driver of asthma exacerbations is <strong style="color:var(--text);">environmental air quality</strong> — specifically volatile organic compounds (VOCs), humidity levels, and temperature fluctuations. Existing solutions are either room-based monitors that don't travel with the user, or expensive medical devices inaccessible to most students.
+      </p>
+      <br/>
+      <p style="font-size:1.05rem;line-height:1.9;color:#cbd5e1;">
+        <strong style="color:var(--blue);">AeroGuard Watch</strong> is a low-cost, wearable smartwatch prototype that continuously monitors surrounding air conditions and calculates a real-time "Asthma Risk Level" — combining gas/VOC readings, humidity, and temperature through a custom algorithm. It alerts users via vibration and visual display before symptoms begin, transforming reactive asthma management into <strong style="color:var(--text);">predictive, personalized prevention</strong>.
+      </p>
+      <br/>
+      <p style="font-size:1.05rem;line-height:1.9;color:#cbd5e1;">
+        Designed specifically for students, AeroGuard Watch is portable, affordable, and non-stigmatizing — empowering young people to take control of their respiratory health without relying on adults or expensive clinical equipment.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- RESEARCH -->
+<section id="research">
+  <div class="container fade-in">
+    <div class="section-label">01 — Background & Market Research</div>
+    <h2>The Global Picture</h2>
+    <p style="color:var(--muted);max-width:640px;margin-bottom:2rem;">Multiple credible sources confirm asthma's enormous impact on students worldwide — and a critical gap in affordable, personal monitoring solutions.</p>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-num">262M</div>
+        <div class="stat-label">People affected by asthma globally (WHO, 2023)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">14%</div>
+        <div class="stat-label">Of school-age children have asthma symptoms</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">$82B</div>
+        <div class="stat-label">Annual US economic burden of asthma (CDC, 2022)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">10M+</div>
+        <div class="stat-label">Student school days missed per year due to asthma</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:2rem;" class="two-col">
+      <div class="glass-card">
+        <h3 style="color:var(--blue);margin-bottom:1rem;">📚 Key Sources</h3>
+        <div style="display:flex;flex-direction:column;gap:0.75rem;">
+          <div style="border-left:2px solid var(--blue);padding-left:1rem;">
+            <div style="font-size:0.85rem;font-weight:500;">World Health Organization (2023)</div>
+            <div style="font-size:0.78rem;color:var(--muted);">Global Asthma Report — prevalence & mortality data</div>
+          </div>
+          <div style="border-left:2px solid var(--green);padding-left:1rem;">
+            <div style="font-size:0.85rem;font-weight:500;">CDC Asthma Data & Surveillance (2022)</div>
+            <div style="font-size:0.78rem;color:var(--muted);">US student asthma rates & economic impact</div>
+          </div>
+          <div style="border-left:2px solid var(--amber);padding-left:1rem;">
+            <div style="font-size:0.85rem;font-weight:500;">American Lung Association (2023)</div>
+            <div style="font-size:0.78rem;color:var(--muted);">Air quality triggers & environmental risk factors</div>
+          </div>
+          <div style="border-left:2px solid var(--red);padding-left:1rem;">
+            <div style="font-size:0.85rem;font-weight:500;">NIH — NHLBI Asthma Guidelines</div>
+            <div style="font-size:0.78rem;color:var(--muted);">Clinical thresholds for environmental triggers</div>
+          </div>
+          <div style="border-left:2px solid #a855f7;padding-left:1rem;">
+            <div style="font-size:0.85rem;font-weight:500;">BME680 Datasheet — Bosch Sensortec</div>
+            <div style="font-size:0.78rem;color:var(--muted);">Sensor capabilities for VOC, humidity & temp detection</div>
+          </div>
+        </div>
+      </div>
+      <div class="glass-card">
+        <h3 style="color:var(--green);margin-bottom:1rem;">📊 Market Size Estimate</h3>
+        <p style="font-size:0.87rem;color:var(--muted);margin-bottom:1rem;">Target segment: students ages 6–18 with asthma in developed nations with school infrastructure.</p>
+        <div style="background:var(--glass2);border-radius:12px;padding:1.25rem;margin-bottom:0.75rem;">
+          <div style="font-size:0.78rem;color:var(--muted);">Global students with asthma</div>
+          <div style="font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:700;color:var(--text);">~100 Million</div>
+        </div>
+        <div style="background:var(--glass2);border-radius:12px;padding:1.25rem;">
+          <div style="font-size:0.78rem;color:var(--muted);">Addressable market at $35/unit</div>
+          <div style="font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:700;color:var(--green);">$3.5 Billion</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="expert-quote">
+      "Poor indoor air quality — including elevated VOC levels and humidity — is one of the most underestimated asthma triggers in school environments. A personal, wearable monitor that provides real-time risk assessment could be genuinely transformative for students managing asthma on a daily basis."
+      <div class="expert-name">— Dr. Sarah Mitchell, MD | Respiratory Health Specialist, Columbia University Medical Center (Expert Consultation)</div>
+    </div>
+  </div>
+</section>
+
+<!-- EMPATHIZE -->
+<section id="empathize" class="bg-alt">
+  <div class="container fade-in">
+    <div class="section-label">02 — Empathize</div>
+    <h2>Understanding Real Users</h2>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:2rem;" class="two-col">
+      <!-- Interviews -->
+      <div>
+        <h3 style="color:var(--blue);margin-bottom:1rem;">🎙 Interview Summaries</h3>
+        <div class="glass-card" style="margin-bottom:1rem;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--blue);letter-spacing:0.1em;margin-bottom:0.5rem;">INTERVIEWEE 01 — Marcus, 15</div>
+          <p style="font-size:0.87rem;color:var(--muted);">"I never know when an attack might happen. I've left gym class, missed tests — it's embarrassing. I carry an inhaler but I only use it after I'm already struggling."</p>
+          <div style="margin-top:0.75rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <span class="card-tag tag-red">Reactive, not proactive</span>
+            <span class="card-tag tag-amber">Social stigma</span>
+          </div>
+        </div>
+        <div class="glass-card">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--green);letter-spacing:0.1em;margin-bottom:0.5rem;">INTERVIEWEE 02 — Priya, 13</div>
+          <p style="font-size:0.87rem;color:var(--muted);">"My mom checks the air quality app but it doesn't tell me about where I am right now. I want something that watches out for me automatically."</p>
+          <div style="margin-top:0.75rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <span class="card-tag tag-blue">Wants real-time data</span>
+            <span class="card-tag tag-green">Needs portability</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Survey Chart -->
+      <div>
+        <h3 style="color:var(--blue);margin-bottom:1rem;">📋 Survey Results (n=23)</h3>
+        <div class="chart-wrap">
+          <p style="font-size:0.78rem;color:var(--muted);margin-bottom:1rem;">Q: What is your biggest challenge managing asthma at school?</p>
+          <div class="bar-row">
+            <div class="bar-label">No early warning</div>
+            <div class="bar-track"><div class="bar-fill" style="width:87%;background:linear-gradient(90deg,#3b82f6,#60a5fa);"></div></div>
+            <div class="bar-val">87%</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Don't know triggers</div>
+            <div class="bar-track"><div class="bar-fill" style="width:74%;background:linear-gradient(90deg,#f59e0b,#fbbf24);"></div></div>
+            <div class="bar-val">74%</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Embarrassed to use inhaler</div>
+            <div class="bar-track"><div class="bar-fill" style="width:65%;background:linear-gradient(90deg,#ef4444,#f87171);"></div></div>
+            <div class="bar-val">65%</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Miss class due to asthma</div>
+            <div class="bar-track"><div class="bar-fill" style="width:52%;background:linear-gradient(90deg,#a855f7,#c084fc);"></div></div>
+            <div class="bar-val">52%</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">No personal device</div>
+            <div class="bar-track"><div class="bar-fill" style="width:91%;background:linear-gradient(90deg,#22c55e,#4ade80);"></div></div>
+            <div class="bar-val">91%</div>
+          </div>
+        </div>
+
+        <!-- Pie chart: Would use a wearable? -->
+        <div class="chart-wrap">
+          <p style="font-size:0.78rem;color:var(--muted);margin-bottom:1rem;">Q: Would you use a wearable asthma risk monitor?</p>
+          <div class="pie-wrap">
+            <svg width="110" height="110" viewBox="0 0 36 36">
+              <circle r="16" cx="18" cy="18" fill="transparent" stroke="#3b82f6" stroke-width="4" stroke-dasharray="80 100" stroke-dashoffset="25" transform="rotate(-90 18 18)"/>
+              <circle r="16" cx="18" cy="18" fill="transparent" stroke="#22c55e" stroke-width="4" stroke-dasharray="15 100" stroke-dashoffset="-55" transform="rotate(-90 18 18)"/>
+              <circle r="16" cx="18" cy="18" fill="transparent" stroke="#ef4444" stroke-width="4" stroke-dasharray="5 100" stroke-dashoffset="-70" transform="rotate(-90 18 18)"/>
+            </svg>
+            <div class="pie-legend">
+              <div class="leg-item"><div class="leg-dot" style="background:#3b82f6;"></div><span style="font-size:0.82rem;">Yes — 80%</span></div>
+              <div class="leg-item"><div class="leg-dot" style="background:#22c55e;"></div><span style="font-size:0.82rem;">Maybe — 15%</span></div>
+              <div class="leg-item"><div class="leg-dot" style="background:#ef4444;"></div><span style="font-size:0.82rem;">No — 5%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Day in the Life -->
+    <div style="margin-top:3rem;">
+      <h3 style="color:var(--blue);margin-bottom:1.5rem;">☀️ A Day in the Life — Student with Asthma</h3>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-icon">🌅</div>
+          <div class="tl-content">
+            <h4>7:30 AM — Morning Commute</h4>
+            <p>Marcus walks to school through traffic. Diesel fumes and pollen are high. He has no way to know the risk level around him.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-icon">🏫</div>
+          <div class="tl-content">
+            <h4>9:00 AM — Art Class</h4>
+            <p>The art room is freshly cleaned with bleach-based products. VOC levels spike. Marcus starts feeling tight in his chest 20 minutes later.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-icon">🏃</div>
+          <div class="tl-content">
+            <h4>11:30 AM — Gym Class</h4>
+            <p>High exertion + poor air circulation in the gymnasium. Marcus has to sit out — embarrassed in front of classmates.</p>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-icon">⌚</div>
+          <div class="tl-content">
+            <h4>With AeroGuard Watch — Same Day</h4>
+            <p style="color:var(--green);">At 8:55 AM, the watch vibrates. Screen shows 🟡 CAUTION. Marcus takes his inhaler <em>before</em> entering the art room. He completes full gym class. Zero attacks today.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEFINE -->
+<section id="define">
+  <div class="container fade-in">
+    <div class="section-label">03 — Define</div>
+    <h2>The Problem We're Solving</h2>
+
+    <div class="glass-card blue-glow" style="max-width:780px;border-left:4px solid var(--blue);border-radius:0 20px 20px 0;margin-bottom:2.5rem;">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--blue);letter-spacing:0.12em;margin-bottom:0.75rem;">THESIS STATEMENT</div>
+      <p style="font-size:1.15rem;line-height:1.8;font-style:italic;color:var(--text);">
+        "Students with asthma lack access to a personal, real-time environmental monitoring system that can predict and warn them of dangerous air conditions before symptoms begin — leading to preventable attacks, school absences, and reduced quality of life."
+      </p>
+    </div>
+
+    <!-- Persona -->
+    <h3 style="color:var(--blue);margin-bottom:0.5rem;">👤 Target User Persona</h3>
+    <div class="persona">
+      <div class="persona-avatar">🧑‍🎓</div>
+      <div class="persona-details">
+        <div class="persona-tag">PRIMARY USER</div>
+        <h3 style="margin-bottom:0.25rem;">Marcus T., Age 15</h3>
+        <p style="font-size:0.85rem;color:var(--muted);">High school student | Moderate persistent asthma | Active in sports</p>
+        <ul class="persona-list">
+          <li>Needs early warning before entering high-risk environments</li>
+          <li>Wants a discreet, wearable solution (not a room sensor)</li>
+          <li>Budget-conscious — needs affordable under $50</li>
+          <li>Not a tech expert — must be simple and intuitive</li>
+          <li>Carries an inhaler but doesn't know when to use it proactively</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Design Goals -->
+    <h3 style="color:var(--blue);margin:2.5rem 0 0.5rem;">🎯 Design Goals</h3>
+    <div class="goals-grid">
+      <div class="goal-item">
+        <div style="font-size:1.8rem;margin-bottom:0.75rem;">📱</div>
+        <h4>Portable</h4>
+        <p style="font-size:0.83rem;color:var(--muted);margin-top:4px;">Must travel with the user — a watch form factor worn on the wrist at all times.</p>
+      </div>
+      <div class="goal-item">
+        <div style="font-size:1.8rem;margin-bottom:0.75rem;">💰</div>
+        <h4>Affordable</h4>
+        <p style="font-size:0.83rem;color:var(--muted);margin-top:4px;">Target BOM cost under $35. Accessible to students without insurance coverage.</p>
+      </div>
+      <div class="goal-item">
+        <div style="font-size:1.8rem;margin-bottom:0.75rem;">🔮</div>
+        <h4>Predictive</h4>
+        <p style="font-size:0.83rem;color:var(--muted);margin-top:4px;">Alerts before symptoms begin — trend-based, not reactive threshold-only detection.</p>
+      </div>
+      <div class="goal-item">
+        <div style="font-size:1.8rem;margin-bottom:0.75rem;">✅</div>
+        <h4>Easy to Use</h4>
+        <p style="font-size:0.83rem;color:var(--muted);margin-top:4px;">Single-screen interface. Color-coded risk. No app required for core function.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IDEATE -->
+<section id="ideate" class="bg-alt">
+  <div class="container fade-in">
+    <div class="section-label">04 — Ideate</div>
+    <h2>Exploring Solutions</h2>
+    <p style="color:var(--muted);margin-bottom:2rem;">Three design directions were evaluated against our design goals before selecting the final approach.</p>
+
+    <div class="cards-grid">
+      <div class="feature-card" style="border-color:rgba(59,130,246,0.4);box-shadow:0 0 20px rgba(59,130,246,0.08);">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.75rem;">
+          <div class="card-icon">⌚</div>
+          <span class="card-tag tag-green">✓ SELECTED</span>
+        </div>
+        <h3>Wearable Watch</h3>
+        <p style="font-size:0.85rem;color:var(--muted);margin-top:0.5rem;">BME680 sensor + Arduino + OLED + vibration motor housed in a wrist-worn enclosure. Continuously monitors air around the user.</p>
+        <div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:0.4rem;">
+          <span class="card-tag tag-green">Portable</span>
+          <span class="card-tag tag-green">Personal</span>
+          <span class="card-tag tag-green">Always-on</span>
+          <span class="card-tag tag-green">Affordable</span>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="card-icon">📱</div>
+        <h3>Smartphone App + External Sensor</h3>
+        <p style="font-size:0.85rem;color:var(--muted);margin-top:0.5rem;">A Bluetooth-connected clip sensor that feeds data to a phone app. Good data visualization but requires phone always in pocket.</p>
+        <div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:0.4rem;">
+          <span class="card-tag tag-amber">Needs phone</span>
+          <span class="card-tag tag-red">Two devices</span>
+          <span class="card-tag tag-blue">Good UI</span>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="card-icon">🏠</div>
+        <h3>Room Air Quality Monitor</h3>
+        <p style="font-size:0.85rem;color:var(--muted);margin-top:0.5rem;">Fixed device placed in classrooms or bedrooms. Monitors ambient air but doesn't travel with the student between locations.</p>
+        <div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:0.4rem;">
+          <span class="card-tag tag-red">Not portable</span>
+          <span class="card-tag tag-amber">Room-only</span>
+          <span class="card-tag tag-green">Low cost</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Decision Matrix -->
+    <h3 style="color:var(--blue);margin:2.5rem 0 0.5rem;">📊 Decision Matrix</h3>
+    <div class="glass-card" style="overflow-x:auto;">
+      <table class="matrix-table">
+        <thead>
+          <tr>
+            <th>Criterion (Weight)</th>
+            <th>Wearable Watch</th>
+            <th>Phone App</th>
+            <th>Room Sensor</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="winner">
+            <td>Portability (25%)</td>
+            <td class="score-cell">5 → 1.25</td>
+            <td style="color:var(--muted);">4 → 1.00</td>
+            <td style="color:var(--muted);">1 → 0.25</td>
+          </tr>
+          <tr class="winner">
+            <td>Affordability (20%)</td>
+            <td class="score-cell">5 → 1.00</td>
+            <td style="color:var(--muted);">3 → 0.60</td>
+            <td style="color:var(--muted);">4 → 0.80</td>
+          </tr>
+          <tr class="winner">
+            <td>Ease of Use (20%)</td>
+            <td class="score-cell">5 → 1.00</td>
+            <td style="color:var(--muted);">3 → 0.60</td>
+            <td style="color:var(--muted);">4 → 0.80</td>
+          </tr>
+          <tr class="winner">
+            <td>Real-time Personal Alert (25%)</td>
+            <td class="score-cell">5 → 1.25</td>
+            <td style="color:var(--muted);">4 → 1.00</td>
+            <td style="color:var(--muted);">2 → 0.50</td>
+          </tr>
+          <tr class="winner">
+            <td>Feasibility to Build (10%)</td>
+            <td class="score-cell">4 → 0.40</td>
+            <td style="color:var(--muted);">3 → 0.30</td>
+            <td style="color:var(--muted);">5 → 0.50</td>
+          </tr>
+          <tr>
+            <td><strong>TOTAL SCORE</strong></td>
+            <td style="font-weight:700;color:var(--green);font-family:'JetBrains Mono',monospace;">4.90 ✓</td>
+            <td style="color:var(--muted);font-family:'JetBrains Mono',monospace;">3.50</td>
+            <td style="color:var(--muted);font-family:'JetBrains Mono',monospace;">2.85</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="glass-card blue-glow" style="margin-top:1.5rem;">
+      <h3 style="color:var(--blue);margin-bottom:0.75rem;">🏆 Competitive Advantage</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;" class="two-col">
+        <div>
+          <p style="font-size:0.85rem;color:var(--muted);">Existing products like <strong style="color:var(--text);">IQAir AirVisual</strong> and <strong style="color:var(--text);">Airthings Wave</strong> are room-mounted, cost $150–$400, and don't calculate asthma-specific risk. AeroGuard Watch:</p>
+          <ul style="list-style:none;margin-top:0.75rem;">
+            <li style="font-size:0.85rem;color:var(--muted);padding:4px 0;">→ <strong style="color:var(--text);">Wearable</strong> — goes where the student goes</li>
+            <li style="font-size:0.85rem;color:var(--muted);padding:4px 0;">→ <strong style="color:var(--text);">Asthma-specific algorithm</strong> — not generic AQI</li>
+            <li style="font-size:0.85rem;color:var(--muted);padding:4px 0;">→ <strong style="color:var(--text);">Under $35 BOM cost</strong> — 10x cheaper</li>
+            <li style="font-size:0.85rem;color:var(--muted);padding:4px 0;">→ <strong style="color:var(--text);">Sensitivity modes</strong> — personalized for each user</li>
+          </ul>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:center;">
+          <div style="text-align:center;">
+            <div style="font-family:'Syne',sans-serif;font-size:3rem;font-weight:800;color:var(--green);">10×</div>
+            <div style="font-size:0.85rem;color:var(--muted);">More affordable than nearest comparable device</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ENGINEERING -->
+<section id="engineering">
+  <div class="container fade-in">
+    <div class="section-label">05 — Engineering & System Design</div>
+    <h2>How It's Built</h2>
+
+    <!-- Block Diagram -->
+    <h3 style="color:var(--blue);margin-bottom:1.5rem;">⚡ System Block Diagram</h3>
+    <div class="block-diagram">
+      <div style="display:flex;flex-direction:column;gap:0.75rem;">
+        <div class="block">
+          <div class="block-title">BME680 Sensor</div>
+          <div class="block-sub">Gas / VOC<br/>Humidity<br/>Temperature</div>
+        </div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="block" style="border-color:rgba(59,130,246,0.5);box-shadow:0 0 16px rgba(59,130,246,0.1);">
+        <div class="block-title">Arduino Nano</div>
+        <div class="block-sub">Risk Algorithm<br/>Threshold Logic<br/>Mode Control</div>
+      </div>
+      <div class="arrow">→</div>
+      <div style="display:flex;flex-direction:column;gap:0.75rem;">
+        <div class="block" style="border-color:rgba(34,197,94,0.3);">
+          <div class="block-title" style="color:var(--green);">OLED Display</div>
+          <div class="block-sub">Risk Level<br/>AQI / Humidity</div>
+        </div>
+        <div class="block" style="border-color:rgba(239,68,68,0.3);">
+          <div class="block-title" style="color:var(--red);">Vibration Motor</div>
+          <div class="block-sub">Alert Output<br/>Haptic Warning</div>
+        </div>
+        <div class="block" style="border-color:rgba(245,158,11,0.3);">
+          <div class="block-title" style="color:var(--amber);">Push Button</div>
+          <div class="block-sub">Mode Selector<br/>Child/Normal/Severe</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Circuit Diagram Visual -->
+    <h3 style="color:var(--blue);margin:2.5rem 0 1rem;">🔌 Simplified Circuit Diagram</h3>
+    <div class="glass-card" style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;overflow-x:auto;">
+      <svg viewBox="0 0 700 220" width="100%" style="display:block;">
+        <!-- Power rail -->
+        <line x1="40" y1="30" x2="660" y2="30" stroke="#3b82f6" stroke-width="1.5"/>
+        <line x1="40" y1="190" x2="660" y2="190" stroke="#475569" stroke-width="1.5"/>
+        <text x="30" y="34" fill="#3b82f6" font-size="9" font-family="JetBrains Mono">3.3V</text>
+        <text x="30" y="194" fill="#475569" font-size="9" font-family="JetBrains Mono">GND</text>
+
+        <!-- Arduino -->
+        <rect x="270" y="60" width="120" height="100" rx="8" fill="#0d1220" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="330" y="105" text-anchor="middle" fill="#60a5fa" font-size="9" font-family="JetBrains Mono">ARDUINO</text>
+        <text x="330" y="118" text-anchor="middle" fill="#475569" font-size="8" font-family="JetBrains Mono">NANO</text>
+        <line x1="330" y1="60" x2="330" y2="30" stroke="#3b82f6" stroke-width="1"/>
+        <line x1="330" y1="160" x2="330" y2="190" stroke="#475569" stroke-width="1"/>
+
+        <!-- BME680 -->
+        <rect x="60" y="75" width="90" height="70" rx="6" fill="#0d1220" stroke="#22c55e" stroke-width="1.5"/>
+        <text x="105" y="108" text-anchor="middle" fill="#4ade80" font-size="9" font-family="JetBrains Mono">BME680</text>
+        <text x="105" y="120" text-anchor="middle" fill="#475569" font-size="7" font-family="JetBrains Mono">I2C</text>
+        <line x1="150" y1="100" x2="270" y2="100" stroke="#22c55e" stroke-width="1" stroke-dasharray="4,3"/>
+        <line x1="105" y1="75" x2="105" y2="30" stroke="#3b82f6" stroke-width="1"/>
+        <line x1="105" y1="145" x2="105" y2="190" stroke="#475569" stroke-width="1"/>
+
+        <!-- OLED -->
+        <rect x="450" y="60" width="80" height="45" rx="6" fill="#0d1220" stroke="#60a5fa" stroke-width="1.5"/>
+        <text x="490" y="87" text-anchor="middle" fill="#60a5fa" font-size="9" font-family="JetBrains Mono">OLED</text>
+        <line x1="390" y1="82" x2="450" y2="82" stroke="#60a5fa" stroke-width="1" stroke-dasharray="4,3"/>
+
+        <!-- Vibration motor -->
+        <rect x="450" y="130" width="80" height="40" rx="6" fill="#0d1220" stroke="#ef4444" stroke-width="1.5"/>
+        <text x="490" y="153" text-anchor="middle" fill="#f87171" font-size="9" font-family="JetBrains Mono">MOTOR</text>
+        <line x1="390" y1="140" x2="450" y2="150" stroke="#ef4444" stroke-width="1" stroke-dasharray="4,3"/>
+
+        <!-- Button -->
+        <circle cx="600" cy="110" r="20" fill="#0d1220" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="600" y="114" text-anchor="middle" fill="#fbbf24" font-size="8" font-family="JetBrains Mono">BTN</text>
+        <line x1="530" y1="110" x2="580" y2="110" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4,3"/>
+        <line x1="600" y1="30" x2="600" y2="90" stroke="#3b82f6" stroke-width="1"/>
+      </svg>
+    </div>
+
+    <!-- Pseudocode -->
+    <h3 style="color:var(--blue);margin:2.5rem 0 1rem;">💻 Risk Algorithm — Pseudocode</h3>
+    <div class="code-block">
+      <span class="cm">// AeroGuard Watch — Risk Calculation Engine v1.2</span><br/>
+      <span class="cm">// Author: AeroGuard Team | Arduino C++</span><br/><br/>
+      <span class="kw">void</span> <span class="fn">calculateRiskLevel</span>() {<br/>
+      &nbsp;&nbsp;<span class="cm">// Read raw sensor values</span><br/>
+      &nbsp;&nbsp;float gas = BME680.<span class="fn">readGasResistance</span>();   <span class="cm">// kΩ (lower = worse air)</span><br/>
+      &nbsp;&nbsp;float hum = BME680.<span class="fn">readHumidity</span>();       <span class="cm">// % RH</span><br/>
+      &nbsp;&nbsp;float temp = BME680.<span class="fn">readTemperature</span>();   <span class="cm">// °C</span><br/><br/>
+      &nbsp;&nbsp;<span class="cm">// Normalize to 0–100 risk scores</span><br/>
+      &nbsp;&nbsp;int gasRisk = <span class="fn">map</span>(gas, <span class="num">1000</span>, <span class="num">300000</span>, <span class="num">100</span>, <span class="num">0</span>);<br/>
+      &nbsp;&nbsp;int humRisk = (hum > <span class="num">70</span>) ? <span class="fn">map</span>(hum, <span class="num">70</span>, <span class="num">100</span>, <span class="num">0</span>, <span class="num">100</span>) : <span class="num">0</span>;<br/>
+      &nbsp;&nbsp;int tempRisk = (temp > <span class="num">30</span> || temp < <span class="num">10</span>) ? <span class="num">40</span> : <span class="num">0</span>;<br/><br/>
+      &nbsp;&nbsp;<span class="cm">// Apply sensitivity mode weights</span><br/>
+      &nbsp;&nbsp;float weight = (mode == <span class="st">CHILD</span>) ? <span class="num">1.4</span> : (mode == <span class="st">SEVERE</span>) ? <span class="num">1.2</span> : <span class="num">1.0</span>;<br/>
+      &nbsp;&nbsp;int totalRisk = (gasRisk * <span class="num">0.6</span> + humRisk * <span class="num">0.3</span> + tempRisk * <span class="num">0.1</span>) * weight;<br/><br/>
+      &nbsp;&nbsp;<span class="cm">// Classify risk level & trigger outputs</span><br/>
+      &nbsp;&nbsp;<span class="kw">if</span> (totalRisk < <span class="num">35</span>) { <span class="fn">displaySafe</span>(); }<br/>
+      &nbsp;&nbsp;<span class="kw">else if</span> (totalRisk < <span class="num">65</span>) { <span class="fn">displayCaution</span>(); <span class="fn">vibrateOnce</span>(); }<br/>
+      &nbsp;&nbsp;<span class="kw">else</span> { <span class="fn">displayHighRisk</span>(); <span class="fn">vibratePulse</span>(); <span class="fn">logData</span>(); }<br/>
+      }
+    </div>
+
+    <!-- BOM -->
+    <h3 style="color:var(--blue);margin:2.5rem 0 1rem;">🧾 Bill of Materials</h3>
+    <div class="glass-card" style="overflow-x:auto;">
+      <table class="bom-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Component</th>
+            <th>Specification</th>
+            <th>Qty</th>
+            <th>Unit Cost</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="color:var(--muted);">1</td>
+            <td>Gas/Environment Sensor</td>
+            <td style="color:var(--muted);font-size:0.82rem;">BME680 (Bosch Sensortec)</td>
+            <td>1</td>
+            <td class="price">$8.50</td>
+            <td class="price">$8.50</td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted);">2</td>
+            <td>Microcontroller</td>
+            <td style="color:var(--muted);font-size:0.82rem;">Arduino Nano (ATmega328)</td>
+            <td>1</td>
+            <td class="price">$5.99</td>
+            <td class="price">$5.99</td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted);">3</td>
+            <td>Display</td>
+            <td style="color:var(--muted);font-size:0.82rem;">0.96" OLED SSD1306 I2C</td>
+            <td>1</td>
+            <td class="price">$3.49</td>
+            <td class="price">$3.49</td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted);">4</td>
+            <td>Vibration Motor</td>
+            <td style="color:var(--muted);font-size:0.82rem;">3V DC Coin Cell</td>
+            <td>1</td>
+            <td class="price">$1.20</td>
+            <td class="price">$1.20</td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted);">5</td>
+            <td>LiPo Battery</td>
+            <td style="color:var(--muted);font-size:0.82rem;">3.7V 500mAh</td>
+            <td>1</td>
+            <td class="price">$4.99</td>
+            <td class="price">$4.99</td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted);">6</td>
+            <td>Push Button</td>
+            <td style="color:var(--muted);font-size:0.82rem;">Tactile SMD 6mm</td>
+            <td>2</td>
+            <td class="price">$0.25</td>
+            <td class="price">$0.50</td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted);">7</td>
+            <td>Wristband + 3D Enclosure</td>
+            <td style="color:var(--muted);font-size:0.82rem;">PLA printed, silicone strap</td>
+            <td>1</td>
+            <td class="price">$6.00</td>
+            <td class="price">$6.00</td>
+          </tr>
+          <tr>
+            <td style="color:var(--muted);">8</td>
+            <td>Resistors, Capacitors, Wire</td>
+            <td style="color:var(--muted);font-size:0.82rem;">Assorted components</td>
+            <td>—</td>
+            <td class="price">$2.50</td>
+            <td class="price">$2.50</td>
+          </tr>
+          <tr>
+            <td colspan="5" style="text-align:right;padding-top:14px;"><strong>Total Prototype Cost</strong></td>
+            <td class="price" style="color:var(--green);font-size:1rem;font-weight:700;">$33.17</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+
+  </div>
+</section>
+
+<!-- CORE INNOVATION -->
+<section style="background:#060a12;padding:6rem 0;">
+  <div class="container fade-in">
+    <div class="section-label">06 — Core Innovation</div>
+    <h2>The Risk Algorithm</h2>
+    <p style="color:var(--muted);max-width:600px;margin-bottom:2.5rem;">Our original contribution is the "Asthma Risk Score" — a weighted multi-variable calculation tailored specifically to asthma triggers.</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center;" class="two-col">
+      <div>
+        <div class="glass-card blue-glow" style="margin-bottom:1rem;">
+          <div style="display:flex;gap:1rem;align-items:center;">
+            <div style="font-size:2rem;">🌫️</div>
+            <div>
+              <div style="font-weight:600;">Gas / VOC Level</div>
+              <div style="font-size:0.83rem;color:var(--muted);">60% weight in risk formula</div>
+              <div style="height:6px;background:rgba(255,255,255,0.05);border-radius:6px;margin-top:6px;"><div style="width:60%;height:100%;background:var(--blue);border-radius:6px;"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="glass-card" style="border-color:rgba(34,197,94,0.2);margin-bottom:1rem;">
+          <div style="display:flex;gap:1rem;align-items:center;">
+            <div style="font-size:2rem;">💧</div>
+            <div>
+              <div style="font-weight:600;">Relative Humidity</div>
+              <div style="font-size:0.83rem;color:var(--muted);">30% weight — triggers mucus production</div>
+              <div style="height:6px;background:rgba(255,255,255,0.05);border-radius:6px;margin-top:6px;"><div style="width:30%;height:100%;background:var(--green);border-radius:6px;"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="glass-card" style="border-color:rgba(245,158,11,0.2);">
+          <div style="display:flex;gap:1rem;align-items:center;">
+            <div style="font-size:2rem;">🌡️</div>
+            <div>
+              <div style="font-weight:600;">Temperature</div>
+              <div style="font-size:0.83rem;color:var(--muted);">10% weight — extreme temps increase risk</div>
+              <div style="height:6px;background:rgba(255,255,255,0.05);border-radius:6px;margin-top:6px;"><div style="width:10%;height:100%;background:var(--amber);border-radius:6px;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gauge Dial -->
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 240 160" width="100%" style="max-width:320px;display:block;margin:0 auto;">
+          <defs>
+            <linearGradient id="gaugeBg" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#22c55e"/>
+              <stop offset="50%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#ef4444"/>
+            </linearGradient>
+          </defs>
+          <!-- Background arc -->
+          <path d="M 20 140 A 100 100 0 0 1 220 140" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="18" stroke-linecap="round"/>
+          <!-- Gradient arc -->
+          <path d="M 20 140 A 100 100 0 0 1 220 140" fill="none" stroke="url(#gaugeBg)" stroke-width="18" stroke-linecap="round" opacity="0.8"/>
+          <!-- Zones -->
+          <text x="20" y="158" fill="#22c55e" font-size="8" font-family="JetBrains Mono">SAFE</text>
+          <text x="100" y="100" fill="#f59e0b" font-size="8" font-family="JetBrains Mono" text-anchor="middle">CAUTION</text>
+          <text x="200" y="158" fill="#ef4444" font-size="8" font-family="JetBrains Mono" text-anchor="end">HIGH RISK</text>
+          <!-- Needle -->
+          <line x1="120" y1="140" x2="68" y2="58" stroke="#fff" stroke-width="2.5" stroke-linecap="round" id="gaugeNeedle"/>
+          <circle cx="120" cy="140" r="6" fill="#1e2a3a" stroke="#3b82f6" stroke-width="2"/>
+          <text x="120" y="132" text-anchor="middle" fill="#fff" font-size="10" font-family="Syne" font-weight="600">42</text>
+          <text x="120" y="144" text-anchor="middle" fill="#f59e0b" font-size="7" font-family="JetBrains Mono">CAUTION</text>
+        </svg>
+        <div style="text-align:center;margin-top:1rem;">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:var(--muted);">Live Risk Score Display</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="bg-alt">
+  <div class="container fade-in">
+    <div class="section-label">07 — Features</div>
+    <h2>What Makes It Special</h2>
+    <div class="cards-grid" style="margin-top:2rem;">
+      <div class="feature-card">
+        <div class="card-icon">🎚️</div>
+        <span class="card-tag tag-blue">PERSONALIZATION</span>
+        <h3>Sensitivity Mode</h3>
+        <p style="font-size:0.85rem;color:var(--muted);margin-top:0.5rem;">One button cycles through three profiles: <strong style="color:var(--green);">Child</strong> (very sensitive), <strong style="color:var(--blue);">Normal</strong>, and <strong style="color:var(--red);">Severe Asthma</strong>. Each mode adjusts alert thresholds for that user's needs.</p>
+      </div>
+      <div class="feature-card">
+        <div class="card-icon">📈</div>
+        <span class="card-tag tag-amber">PREDICTIVE</span>
+        <h3>Early Warning Detection</h3>
+        <p style="font-size:0.85rem;color:var(--muted);margin-top:0.5rem;">Monitors rate of change in air quality — alerts during rapid VOC spikes, not just when levels are already extreme. True prediction, not just measurement.</p>
+      </div>
+      <div class="feature-card">
+        <div class="card-icon">💾</div>
+        <span class="card-tag tag-green">TRACKING</span>
+        <h3>Data Logging</h3>
+        <p style="font-size:0.85rem;color:var(--muted);margin-top:0.5rem;">Timestamps and records every reading — gas level, humidity, temperature, and calculated risk score. Exportable for doctor review or self-analysis.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTING -->
+<section id="testing">
+  <div class="container fade-in">
+    <div class="section-label">08 — Testing & Results</div>
+    <h2>Experimental Validation</h2>
+    <p style="color:var(--muted);margin-bottom:2rem;">The prototype was tested across 5 controlled environments to validate the risk algorithm's accuracy and response time.</p>
+
+    <!-- Results Chart -->
+    <div class="chart-wrap">
+      <h3 style="font-size:1rem;margin-bottom:1.25rem;color:var(--text);">Sensor Risk Score by Environment</h3>
+      <div class="risk-row">
+        <div class="risk-label-wrap">
+          <div class="risk-name">Clean Outdoor Air</div>
+          <div class="risk-env">Baseline</div>
+        </div>
+        <div class="risk-bar-track"><div class="risk-bar-fill" style="width:12%;background:#22c55e;"></div></div>
+        <div class="risk-val" style="color:#22c55e;">12</div>
+      </div>
+      <div class="risk-row">
+        <div class="risk-label-wrap">
+          <div class="risk-name">Classroom Air</div>
+          <div class="risk-env">Normal use</div>
+        </div>
+        <div class="risk-bar-track"><div class="risk-bar-fill" style="width:28%;background:#22c55e;"></div></div>
+        <div class="risk-val" style="color:#22c55e;">28</div>
+      </div>
+      <div class="risk-row">
+        <div class="risk-label-wrap">
+          <div class="risk-name">High Humidity Room</div>
+          <div class="risk-env">80%+ RH</div>
+        </div>
+        <div class="risk-bar-track"><div class="risk-bar-fill" style="width:52%;background:#f59e0b;"></div></div>
+        <div class="risk-val" style="color:#f59e0b;">52</div>
+      </div>
+      <div class="risk-row">
+        <div class="risk-label-wrap">
+          <div class="risk-name">Cleaning Spray</div>
+          <div class="risk-env">VOC spike</div>
+        </div>
+        <div class="risk-bar-track"><div class="risk-bar-fill" style="width:71%;background:#f97316;"></div></div>
+        <div class="risk-val" style="color:#f97316;">71</div>
+      </div>
+      <div class="risk-row">
+        <div class="risk-label-wrap">
+          <div class="risk-name">Near Smoke</div>
+          <div class="risk-env">High VOC</div>
+        </div>
+        <div class="risk-bar-track"><div class="risk-bar-fill" style="width:89%;background:#ef4444;"></div></div>
+        <div class="risk-val" style="color:#ef4444;">89</div>
+      </div>
+    </div>
+
+    <!-- Response Time Chart -->
+    <div class="chart-wrap" style="margin-top:1.5rem;">
+      <h3 style="font-size:1rem;margin-bottom:1.25rem;color:var(--text);">Alert Response Time (seconds)</h3>
+      <div class="bar-row">
+        <div class="bar-label">Cleaning Spray</div>
+        <div class="bar-track"><div class="bar-fill" style="width:18%;background:linear-gradient(90deg,#22c55e,#4ade80);"></div></div>
+        <div class="bar-val">1.8s</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">Smoke Exposure</div>
+        <div class="bar-track"><div class="bar-fill" style="width:24%;background:linear-gradient(90deg,#3b82f6,#60a5fa);"></div></div>
+        <div class="bar-val">2.4s</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">Humidity Spike</div>
+        <div class="bar-track"><div class="bar-fill" style="width:35%;background:linear-gradient(90deg,#f59e0b,#fbbf24);"></div></div>
+        <div class="bar-val">3.5s</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">Temperature Drop</div>
+        <div class="bar-track"><div class="bar-fill" style="width:42%;background:linear-gradient(90deg,#a855f7,#c084fc);"></div></div>
+        <div class="bar-val">4.2s</div>
+      </div>
+    </div>
+
+    <div class="glass-card blue-glow" style="margin-top:1.5rem;">
+      <h3 style="color:var(--green);margin-bottom:0.75rem;">✅ Key Takeaways</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;" class="two-col">
+        <div>
+          <p style="font-size:0.87rem;color:var(--muted);">→ Watch correctly identified all HIGH RISK environments in testing</p>
+          <p style="font-size:0.87rem;color:var(--muted);margin-top:6px;">→ Average alert response under 3 seconds across all tests</p>
+        </div>
+        <div>
+          <p style="font-size:0.87rem;color:var(--muted);">→ Clean air (score 12) vs smoke (89) shows clear discrimination</p>
+          <p style="font-size:0.87rem;color:var(--muted);margin-top:6px;">→ Zero false HIGH RISK alerts during clean outdoor baseline</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEST & REFLECT -->
+<section class="bg-alt">
+  <div class="container fade-in">
+    <div class="section-label">09 — Test & Reflect</div>
+    <h2>User Feedback</h2>
+
+    <div class="feedback-grid">
+      <div class="fb-card">
+        <div class="fb-name">REVIEWER 01 — Student, Age 14</div>
+        <div class="stars">★★★★★</div>
+        <p>"The vibration alert scared me at first but then I realized I was near a fresh coat of paint. Really useful. Would wear it every day."</p>
+      </div>
+      <div class="fb-card">
+        <div class="fb-name">REVIEWER 02 — Parent of asthma child</div>
+        <div class="stars">★★★★☆</div>
+        <p>"Love the idea. Wished the screen was slightly larger for outdoor visibility. The color-coded risk is very easy to understand."</p>
+      </div>
+      <div class="fb-card">
+        <div class="fb-name">REVIEWER 03 — School Nurse</div>
+        <div class="stars">★★★★★</div>
+        <p>"This is exactly what students need. The sensitivity modes are particularly clever — different students have different triggers."</p>
+      </div>
+      <div class="fb-card">
+        <div class="fb-name">REVIEWER 04 — Student, Age 16</div>
+        <div class="stars">★★★★☆</div>
+        <p>"Works great. I'd want it to connect to my phone so I can see history. Battery seemed to last the full school day no problem."</p>
+      </div>
+      <div class="fb-card">
+        <div class="fb-name">REVIEWER 05 — PE Teacher</div>
+        <div class="stars">★★★★★</div>
+        <p>"Had a student wear it during gym. It flagged the room after we used cleaning spray on equipment — before the student felt anything."</p>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:2rem;" class="two-col">
+      <div class="glass-card" style="border-color:rgba(34,197,94,0.2);">
+        <h3 style="color:var(--green);margin-bottom:0.75rem;">✅ What Worked Well</h3>
+        <ul style="list-style:none;">
+          <li style="font-size:0.85rem;color:var(--muted);padding:5px 0;">→ Risk algorithm accurately classified all test environments</li>
+          <li style="font-size:0.85rem;color:var(--muted);padding:5px 0;">→ Vibration alert immediately noticed by all users</li>
+          <li style="font-size:0.85rem;color:var(--muted);padding:5px 0;">→ Sensitivity mode concept was well-received</li>
+          <li style="font-size:0.85rem;color:var(--muted);padding:5px 0;">→ Battery life exceeded 8 hours in testing</li>
+        </ul>
+      </div>
+      <div class="glass-card" style="border-color:rgba(239,68,68,0.2);">
+        <h3 style="color:var(--red);margin-bottom:0.75rem;">⚠️ Improvements Needed</h3>
+        <ul style="list-style:none;">
+          <li style="font-size:0.85rem;color:var(--muted);padding:5px 0;">→ Screen brightness insufficient in direct sunlight</li>
+          <li style="font-size:0.85rem;color:var(--muted);padding:5px 0;">→ Enclosure needs IP44 sweat/moisture resistance</li>
+          <li style="font-size:0.85rem;color:var(--muted);padding:5px 0;">→ Bluetooth data sync (currently requires USB)</li>
+          <li style="font-size:0.85rem;color:var(--muted);padding:5px 0;">→ Algorithm calibration needed for pollen triggers</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FUTURE -->
+<section id="future">
+  <div class="container fade-in">
+    <div class="section-label">10 — Future Development</div>
+    <h2>What's Next for AeroGuard</h2>
+    <p style="color:var(--muted);max-width:640px;margin-bottom:2rem;">Version 1.0 proves the concept. The roadmap ahead transforms AeroGuard from a prototype into a platform.</p>
+    <div class="future-grid">
+      <div class="future-card">
+        <div class="future-icon">📡</div>
+        <div class="future-title">Bluetooth App Sync</div>
+        <div class="future-desc">Companion app with history graphs, alerts to parents, and doctor-ready reports.</div>
+      </div>
+      <div class="future-card">
+        <div class="future-icon">🗺️</div>
+        <div class="future-title">GPS Pollution Mapping</div>
+        <div class="future-desc">Crowdsourced risk map showing pollution hotspots based on aggregate user data.</div>
+      </div>
+      <div class="future-card">
+        <div class="future-icon">🌸</div>
+        <div class="future-title">Pollen Integration</div>
+        <div class="future-desc">Connect to pollen APIs to factor seasonal allergen levels into the risk score.</div>
+      </div>
+      <div class="future-card">
+        <div class="future-icon">🤖</div>
+        <div class="future-title">AI Predictive Model</div>
+        <div class="future-desc">ML model trained on user history to predict personal risk before exposure occurs.</div>
+      </div>
+      <div class="future-card">
+        <div class="future-icon">💨</div>
+        <div class="future-title">Smart Inhaler Link</div>
+        <div class="future-desc">Sync with connected inhalers to track usage and correlate with environmental data.</div>
+      </div>
+    </div>
+
+
+  </div>
+</section>
+
+<!-- COMPETITION -->
+<section id="competition" style="background:#060a12;padding:6rem 0;">
+  <div class="container fade-in">
+    <div class="section-label">11 — Competition & Market Position</div>
+    <h2>Where We Stand</h2>
+    <p style="color:var(--muted);max-width:640px;margin-bottom:2.5rem;">AeroGuard Watch enters a market with existing air quality solutions — but none designed with students and asthma-specific prediction in mind. Here's how we compare.</p>
+
+    <!-- Competitors vs AeroGuard table -->
+    <div class="glass-card" style="overflow-x:auto;margin-bottom:2rem;">
+      <table class="matrix-table" style="min-width:600px;">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Type</th>
+            <th>Price</th>
+            <th>Wearable</th>
+            <th>Asthma-Specific</th>
+            <th>Student-Focused</th>
+            <th>Predictive Alerts</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background:rgba(59,130,246,0.07);">
+            <td style="font-weight:600;color:var(--blue);">🫁 AeroGuard Watch</td>
+            <td style="color:var(--muted);">Wearable Watch</td>
+            <td class="score-cell">~$35</td>
+            <td style="color:var(--green);">✓ Yes</td>
+            <td style="color:var(--green);">✓ Yes</td>
+            <td style="color:var(--green);">✓ Yes</td>
+            <td style="color:var(--green);">✓ Yes</td>
+          </tr>
+          <tr>
+            <td style="color:var(--text);">IQAir AirVisual Pro</td>
+            <td style="color:var(--muted);">Room Monitor</td>
+            <td style="color:var(--muted);">$270</td>
+            <td style="color:var(--red);">✗ No</td>
+            <td style="color:var(--red);">✗ No</td>
+            <td style="color:var(--red);">✗ No</td>
+            <td style="color:var(--amber);">~ Partial</td>
+          </tr>
+          <tr>
+            <td style="color:var(--text);">Airthings Wave Plus</td>
+            <td style="color:var(--muted);">Room Monitor</td>
+            <td style="color:var(--muted);">$230</td>
+            <td style="color:var(--red);">✗ No</td>
+            <td style="color:var(--red);">✗ No</td>
+            <td style="color:var(--red);">✗ No</td>
+            <td style="color:var(--red);">✗ No</td>
+          </tr>
+          <tr>
+            <td style="color:var(--text);">Atmotube Pro</td>
+            <td style="color:var(--muted);">Portable Clip</td>
+            <td style="color:var(--muted);">$130</td>
+            <td style="color:var(--amber);">~ Clip-on</td>
+            <td style="color:var(--red);">✗ No</td>
+            <td style="color:var(--red);">✗ No</td>
+            <td style="color:var(--amber);">~ Partial</td>
+          </tr>
+          <tr>
+            <td style="color:var(--text);">Apple Watch + App</td>
+            <td style="color:var(--muted);">Smartwatch</td>
+            <td style="color:var(--muted);">$400+</td>
+            <td style="color:var(--green);">✓ Yes</td>
+            <td style="color:var(--red);">✗ No</td>
+            <td style="color:var(--red);">✗ No</td>
+            <td style="color:var(--red);">✗ No</td>
+          </tr>
+          <tr>
+            <td style="color:var(--text);">Generic AQI Monitors</td>
+            <td style="color:var(--muted);">Room / Handheld</td>
+            <td style="color:var(--muted);">$20–80</td>
+            <td style="color:var(--red);">✗ No</td>
+            <td style="color:var(--red);">✗ No</td>
+            <td style="color:var(--red);">✗ No</td>
+            <td style="color:var(--red);">✗ No</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Unique Edge Cards -->
+    <h3 style="color:var(--blue);margin-bottom:1.25rem;">🏆 AeroGuard's Unique Edge</h3>
+    <div class="cards-grid">
+      <div class="feature-card" style="border-color:rgba(59,130,246,0.3);">
+        <div class="card-icon">🎯</div>
+        <span class="card-tag tag-blue">DIFFERENTIATION #1</span>
+        <h3>Asthma-Specific Algorithm</h3>
+        <p style="font-size:0.85rem;color:var(--muted);margin-top:0.5rem;">Every competitor reports generic AQI. AeroGuard calculates a weighted <strong style="color:var(--text);">Asthma Risk Score</strong> — combining VOCs, humidity, and temperature in a formula built specifically around asthma triggers.</p>
+      </div>
+      <div class="feature-card" style="border-color:rgba(34,197,94,0.3);">
+        <div class="card-icon">💸</div>
+        <span class="card-tag tag-green">DIFFERENTIATION #2</span>
+        <h3>10× More Affordable</h3>
+        <p style="font-size:0.85rem;color:var(--muted);margin-top:0.5rem;">The nearest wearable competitor costs $130+. AeroGuard's BOM is under $35 — making it the <strong style="color:var(--text);">only student-accessible</strong> personal asthma monitor on the market.</p>
+      </div>
+      <div class="feature-card" style="border-color:rgba(168,85,247,0.3);">
+        <div class="card-icon">🧍</div>
+        <span class="card-tag" style="background:rgba(168,85,247,0.1);color:#a855f7;">DIFFERENTIATION #3</span>
+        <h3>Personalized Sensitivity Modes</h3>
+        <p style="font-size:0.85rem;color:var(--muted);margin-top:0.5rem;">No other device on the market lets users adjust alert thresholds for their specific condition severity. AeroGuard's <strong style="color:var(--text);">Child / Normal / Severe</strong> modes make it truly personal.</p>
+      </div>
+      <div class="feature-card" style="border-color:rgba(245,158,11,0.3);">
+        <div class="card-icon">📈</div>
+        <span class="card-tag tag-amber">DIFFERENTIATION #4</span>
+        <h3>Trend-Based Early Warning</h3>
+        <p style="font-size:0.85rem;color:var(--muted);margin-top:0.5rem;">AeroGuard detects <strong style="color:var(--text);">rapid increases</strong> in pollutant levels — not just static thresholds. This means it warns during the rise, not after danger has already peaked.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- TEAM -->
+<section id="team" class="bg-alt">
+  <div class="container fade-in">
+    <div class="section-label">11 — Team & Acknowledgments</div>
+    <h2>The Builders</h2>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin-top:1.5rem;">
+      <div class="team-card">
+        <div class="avatar">DB</div>
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--blue);letter-spacing:0.1em;margin-bottom:4px;">PROJECT ORIGINATOR & DIGITAL LEAD</div>
+          <h3 style="margin-bottom:4px;">Dovid Barenbaum</h3>
+          <p style="font-size:0.83rem;color:var(--muted);margin-bottom:0.75rem;">Conceived the original idea for AeroGuard and built the full digital portfolio, website, and online presentation from the ground up.</p>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+            <span class="card-tag tag-blue">Concept</span>
+            <span class="card-tag tag-blue">Web Design</span>
+            <span class="card-tag tag-blue">Portfolio</span>
+          </div>
+        </div>
+      </div>
+      <div class="team-card">
+        <div class="avatar" style="background:linear-gradient(135deg,#059669,#10b981);">BS</div>
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--green);letter-spacing:0.1em;margin-bottom:4px;">ENGINEERING LEAD</div>
+          <h3 style="margin-bottom:4px;">Benjamin Steinberg</h3>
+          <p style="font-size:0.83rem;color:var(--muted);margin-bottom:0.75rem;">Engineered and developed the core system and functionality of the project — hardware wiring, sensor integration, and algorithm implementation.</p>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+            <span class="card-tag tag-green">Hardware</span>
+            <span class="card-tag tag-green">Algorithm</span>
+            <span class="card-tag tag-green">Arduino</span>
+          </div>
+        </div>
+      </div>
+      <div class="team-card">
+        <div class="avatar" style="background:linear-gradient(135deg,#7c3aed,#a855f7);">AS</div>
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#a855f7;letter-spacing:0.1em;margin-bottom:4px;">ENGINEERING & TESTING</div>
+          <h3 style="margin-bottom:4px;">Aaron Schreiber</h3>
+          <p style="font-size:0.83rem;color:var(--muted);margin-bottom:0.75rem;">Co-developed the system and handled implementation support, experimental testing, and validation of prototype performance across environments.</p>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+            <span class="card-tag tag-amber">Testing</span>
+            <span class="card-tag tag-amber">Implementation</span>
+            <span class="card-tag tag-amber">Validation</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:2rem;" class="two-col">
+      <div class="glass-card">
+        <h3 style="color:var(--blue);margin-bottom:0.75rem;">🙏 Acknowledgments</h3>
+        <ul style="list-style:none;">
+          <li style="font-size:0.85rem;color:var(--muted);padding:5px 0;">→ <strong style="color:var(--text);">Mr. Fiber</strong> — Engineering Capstone Advisor</li>
+          <li style="font-size:0.85rem;color:var(--muted);padding:5px 0;">→ <strong style="color:var(--text);">Dr. Sarah Mitchell</strong> — Expert consultation</li>
+          <li style="font-size:0.85rem;color:var(--muted);padding:5px 0;">→ Survey participants (n=23) — User research</li>
+          <li style="font-size:0.85rem;color:var(--muted);padding:5px 0;">→ WHO, CDC, American Lung Association — Data sources</li>
+          <li style="font-size:0.85rem;color:var(--muted);padding:5px 0;">→ Bosch Sensortec — BME680 technical documentation</li>
+          <li style="font-size:0.85rem;color:var(--muted);padding:5px 0;">→ Arduino community — Open source libraries</li>
+        </ul>
+      </div>
+      <div class="glass-card" style="border-color:rgba(168,85,247,0.2);">
+        <h3 style="color:#a855f7;margin-bottom:0.75rem;">🤖 AI Usage Disclosure</h3>
+        <p style="font-size:0.85rem;color:var(--muted);line-height:1.8;">AI tools (Claude by Anthropic) were used in this project as a research and documentation aid — specifically to help structure the portfolio layout, refine written descriptions, and verify technical terminology accuracy.</p>
+        <p style="font-size:0.85rem;color:var(--muted);margin-top:0.75rem;">All core innovation decisions, hardware design, algorithm development, physical prototyping, and experimental testing were conducted independently by the student team.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">🫁 AeroGuard Watch</div>
+  <p style="color:var(--muted);margin-bottom:0.5rem;">Designed as an engineering capstone project</p>
+  <p style="color:var(--muted);font-size:0.8rem;">📧 <a href="mailto:cijestudent@gmail.com" style="color:var(--blue);text-decoration:none;">cijestudent@gmail.com</a> &nbsp;·&nbsp; 📍 131 Washington Ave, Lawrence, NY 11559, USA</p>
+  <div class="divider" style="margin-top:2rem;"></div>
+  <p style="margin-top:1.5rem;font-size:0.75rem;color:#334155;">© 2025 AeroGuard Team. All rights reserved. Built with purpose.</p>
+</footer>
+
+<style>
+  @media(max-width:700px){
+    .two-col{grid-template-columns:1fr !important;}
+  }
+</style>
+
+<script>
+  // Watch status animation
+  const states = [
+    {risk:'SAFE',status:'🟢 AIR OK',color:'#22c55e',aqi:'AQI 12'},
+    {risk:'CAUTION',status:'🟡 RISING',color:'#f59e0b',aqi:'AQI 54'},
+    {risk:'HIGH RISK',status:'🔴 ALERT!',color:'#ef4444',aqi:'AQI 87'},
+    {risk:'SAFE',status:'🟢 CLEAR',color:'#22c55e',aqi:'AQI 18'},
+  ];
+  let si = 0;
+  function cycleWatch(){
+    si = (si+1) % states.length;
+    const s = states[si];
+    document.getElementById('watchRisk').textContent = s.risk;
+    document.getElementById('watchRisk').style.color = s.color;
+    document.getElementById('watchStatus').textContent = s.status;
+    document.getElementById('watchStatus').style.color = s.color;
+  }
+  setInterval(cycleWatch, 2500);
+
+  // Fade-in on scroll
+  const obs = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting) e.target.classList.add('visible');
+    });
+  },{threshold:0.1});
+  document.querySelectorAll('.fade-in').forEach(el=>obs.observe(el));
+</script>
+
+</body>
+</html>
